@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
-using JetBrains.Annotations;
 using RimWorld;
 using UnityEngine;
 using UpgradeQuality.Building;
-using UpgradeQuality.Items;
 using Verse;
 
 namespace UpgradeQuality
@@ -30,10 +28,11 @@ namespace UpgradeQuality
 #endif
             var harmony = new Harmony("rakros.rimworld.upgradequality");
             FrameUtility.AddCustomFrames();
+            Assembly modAssembly = Assembly.GetAssembly(typeof(UpgradeQualityUtility));
 
             try
             {
-                harmony.PatchCategory("UpgradeItems");
+                harmony.PatchCategory(modAssembly, "UpgradeItems");
             }
             catch (Exception e)
             {
@@ -42,7 +41,7 @@ namespace UpgradeQuality
             }
             try
             {
-                harmony.PatchCategory("UpgradeBuildings");
+                harmony.PatchCategory(modAssembly, "UpgradeBuildings");
             }
             catch (Exception e)
             {

@@ -9,5 +9,7 @@
     <exclude>v1.4\Assemblies\UpgradeQuality.pdb</exclude>
     <exclude>v1.5\Assemblies\UpgradeQuality.pdb</exclude>
     <exclude>v1.6\Assemblies\UpgradeQuality.pdb</exclude>
+    <exclude>v1.7\Assemblies\UpgradeQuality.pdb</exclude>
+    <exclude>v1.7\Assemblies\UpgradeQuality.deps.json</exclude>
   </Excluded>
 </Configuration>

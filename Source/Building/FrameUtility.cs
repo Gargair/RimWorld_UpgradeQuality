@@ -1,8 +1,8 @@
-﻿using HarmonyLib;
-using RimWorld;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
+using RimWorld;
 using Verse;
 
 namespace UpgradeQuality.Building
@@ -121,8 +121,7 @@ namespace UpgradeQuality.Building
                 leaveResourcesWhenKilled = true
             };
         }
-
-        private static readonly GiveShortHashDel GiveShortHash = AccessTools.MethodDelegate<GiveShortHashDel>(AccessTools.Method(typeof(ShortHashGiver), "GiveShortHash", null, null), null, true);
+        private static readonly GiveShortHashDel GiveShortHash = AccessTools.MethodDelegate<GiveShortHashDel>("ShortHashGiver:GiveShortHash");
         private delegate void GiveShortHashDel(Def d, Type t, HashSet<ushort> h);
     }
 }

@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "UpgradeQuality/1.7.0": {
+        "runtime": {
+          "UpgradeQuality.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "UpgradeQuality/1.7.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
