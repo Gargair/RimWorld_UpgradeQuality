@@ -116,6 +116,10 @@ namespace UpgradeQuality.Items
             var possibleIngredients = GetAllPossibleIngredients(bill, pawn, thing);
 #if DEBUG && DEBUGITEMS
             UpgradeQualityUtility.LogMessage("Found", possibleIngredients.Count, "possible ingredients");
+            foreach (Thing possibleThing in possibleIngredients)
+            {
+                UpgradeQualityUtility.LogMessage("Possible ingredient", possibleThing.ThingID, possibleThing.def.defName, possibleThing.stackCount);
+            }
 #endif
             DefCountList AvailableCounts = new DefCountList();
             HashSet<Thing> AssignedThings = new HashSet<Thing>();
@@ -226,6 +230,13 @@ namespace UpgradeQuality.Items
             chosen.Clear();
             List<ThingDefCountQuality> neededIngreds = UpgradeQualityUtility.GetNeededResources(itemToUpgrade);
 
+# if DEBUG && DEBUGITEMS
+            UpgradeQualityUtility.LogMessage("Needed ingredients", neededIngreds.Count);
+            foreach (ThingDefCountQuality ingredient in neededIngreds)
+            {
+                UpgradeQualityUtility.LogMessage("Needed ingredient", ingredient.ThingDef.defName, ingredient.Count);
+            }
+# endif
             if (neededIngreds.NullOrEmpty())
             {
                 return true;
@@ -245,13 +256,14 @@ namespace UpgradeQuality.Items
                     return false;
                 }
 
+                int remainingNeeded = ingredientToFind.Count;
                 foreach (Thing thing in availableThings)
                 {
                     if (thing == thingToIgnore || thing.def != ingredientToFind.ThingDef)
                     {
                         continue;
                     }
-                    foundIngredient = CheckAndAddNeededIngredient(chosen, AvailableCounts, AssignedThings, ingredientToFind, thing);
+                    foundIngredient = CheckAndAddNeededIngredient(chosen, AvailableCounts, AssignedThings, ingredientToFind, thing, ref remainingNeeded);
                     if (foundIngredient)
                     {
                         break;
@@ -265,37 +277,45 @@ namespace UpgradeQuality.Items
             return true;
         }
 
-        private static bool CheckAndAddNeededIngredient(List<ThingCount> chosen, DefCountList AvailableCounts, HashSet<Thing> AssignedThings, ThingDefCountQuality ingredientToFind, Thing thing)
+        private static bool CheckAndAddNeededIngredient(List<ThingCount> chosen, DefCountList AvailableCounts, HashSet<Thing> AssignedThings, ThingDefCountQuality ingredientToFind, Thing thing, ref int remainingNeeded)
         {
-            bool thingIsIngredientNotUsed = !AssignedThings.Contains(thing);
-            if (thingIsIngredientNotUsed)
+            if (remainingNeeded <= 0 || AssignedThings.Contains(thing))
             {
-                var shouldAdd = false;
-                if (thing.TryGetQuality(out QualityCategory qCat))
-                {
-                    if (ingredientToFind.Range.Includes(qCat))
-                    {
-                        shouldAdd = true;
-                    }
-                }
-                else if (ingredientToFind.Range == QualityRange.All)
+                return remainingNeeded <= 0;
+            }
+
+            bool shouldAdd = false;
+            if (thing.TryGetQuality(out QualityCategory qCat))
+            {
+                if (ingredientToFind.Range.Includes(qCat))
                 {
                     shouldAdd = true;
                 }
-                if (shouldAdd)
-                {
-                    int usedCount = Mathf.Min(Mathf.FloorToInt(AvailableCounts[thing.def]), thing.stackCount);
-                    ThingCountUtility.AddToList(chosen, thing, usedCount);
-                    AvailableCounts[thing.def] -= usedCount;
-                    AssignedThings.Add(thing);
-                    bool ingredientFullyFound = AvailableCounts[thing.def] < 0.001f;
-                    if (ingredientFullyFound)
-                    {
-                        return true;
-                    }
-                }
             }
-            return false;
+            else if (ingredientToFind.Range == QualityRange.All)
+            {
+                shouldAdd = true;
+            }
+
+            if (!shouldAdd)
+            {
+                return false;
+            }
+
+            int usedCount = Mathf.Min(remainingNeeded, Mathf.Min(Mathf.FloorToInt(AvailableCounts[thing.def]), thing.stackCount));
+            if (usedCount <= 0)
+            {
+                return false;
+            }
+
+            ThingCountUtility.AddToList(chosen, thing, usedCount);
+            AvailableCounts[thing.def] -= usedCount;
+            remainingNeeded -= usedCount;
+#if DEBUG && DEBUGITEMS
+            UpgradeQualityUtility.LogMessage("Used", usedCount, "of", thing.def.defName, "(", thing.ThingID, ")", "remaining", AvailableCounts[thing.def]);
+#endif
+            AssignedThings.Add(thing);
+            return remainingNeeded <= 0;
         }
 
         private static Job StartNewUpgradeJob(Bill bill, IBillGiver workbench, Thing itemToUpgrade, IList<ThingCount> ingredients)

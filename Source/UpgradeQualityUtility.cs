@@ -133,7 +133,12 @@ namespace UpgradeQuality
                     {
                         ingDef = thing.Stuff;
                     }
-                    tmpCostList.Add(new ThingDefCountQuality(ingDef, ingredientCount.CountRequiredOfFor(ingDef, recipeDef)));
+                    int costForOneResult = ingredientCount.CountRequiredOfFor(ingDef, recipeDef);
+                    if (recipeDef.targetCountAdjustment > 1)
+                    {
+                        costForOneResult = Math.Max(1, costForOneResult / recipeDef.targetCountAdjustment);
+                    }
+                    tmpCostList.Add(new ThingDefCountQuality(ingDef, costForOneResult));
                 }
             }
             else

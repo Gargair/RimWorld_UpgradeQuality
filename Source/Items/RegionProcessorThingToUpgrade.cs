@@ -17,6 +17,8 @@ namespace UpgradeQuality.Items
 
         public List<Thing> ValidItems { get; } = new List<Thing>();
 
+        private readonly HashSet<Thing> seenThings = new HashSet<Thing>();
+
         public RegionProcessorThingToUpgrade(Pawn worker, double searchRadius, IntVec3 anchorCell, ThingFilter itemFilter)
         {
             this.worker = worker;
@@ -29,6 +31,7 @@ namespace UpgradeQuality.Items
         public void Reset()
         {
             this.ValidItems.Clear();
+            this.seenThings.Clear();
         }
 
         protected override bool RegionEntryPredicate(Region from, Region to)
@@ -63,7 +66,14 @@ namespace UpgradeQuality.Items
         protected override bool RegionProcessor(Region reg)
         {
             List<Thing> list = reg.ListerThings.ThingsMatching(ThingRequest.ForGroup(ThingRequestGroup.HaulableAlways));
-            ValidItems.AddRange(list.Where(ItemValidator));
+            foreach (Thing thing in list)
+            {
+                if (!ItemValidator(thing) || !this.seenThings.Add(thing))
+                {
+                    continue;
+                }
+                this.ValidItems.Add(thing);
+            }
             return false;
         }
 
