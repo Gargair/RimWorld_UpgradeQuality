@@ -5,7 +5,6 @@ using System.Reflection;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
-using UpgradeQuality.Building;
 using Verse;
 
 namespace UpgradeQuality
@@ -15,19 +14,7 @@ namespace UpgradeQuality
     {
         static UpgradeQualityUtility()
         {
-            var upgradeBuildingCompProps = new CompProperties_UpgradeQuality_Building();
-            foreach (var thingDef in DefDatabase<ThingDef>.AllDefs.Where(thingDef => thingDef.HasComp(typeof(CompQuality))))
-            {
-                if (thingDef.building != null || thingDef.Minifiable)
-                {
-                    thingDef.comps.Add(upgradeBuildingCompProps);
-                }
-            }
-#if DEBUG
-            LogMessage("Finished adding comps to thingDefs");
-#endif
             var harmony = new Harmony("rakros.rimworld.upgradequality");
-            FrameUtility.AddCustomFrames();
             Assembly modAssembly = Assembly.GetAssembly(typeof(UpgradeQualityUtility));
 
             try

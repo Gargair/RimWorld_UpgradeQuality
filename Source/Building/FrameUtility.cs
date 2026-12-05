@@ -7,8 +7,24 @@ using Verse;
 
 namespace UpgradeQuality.Building
 {
-    internal class FrameUtility
+    [StaticConstructorOnStartup]
+    public static class FrameUtility
     {
+        static FrameUtility()
+        {
+            var upgradeBuildingCompProps = new CompProperties_UpgradeQuality_Building();
+            foreach (var thingDef in DefDatabase<ThingDef>.AllDefs.Where(thingDef => thingDef.HasComp(typeof(CompQuality))))
+            {
+                if (thingDef.building != null || thingDef.Minifiable)
+                {
+                    thingDef.comps.Add(upgradeBuildingCompProps);
+                }
+            }
+#if DEBUG
+            UpgradeQualityUtility.LogMessage("Finished adding comps to thingDefs");
+#endif
+            FrameUtility.AddCustomFrames();
+        }
         private static readonly Dictionary<ThingDef, ThingDef> frameCache = new Dictionary<ThingDef, ThingDef>();
 
         public static ThingDef GetFrameDefForThingDef(ThingDef def)
