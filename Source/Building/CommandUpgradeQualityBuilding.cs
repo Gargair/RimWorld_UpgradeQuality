@@ -26,8 +26,13 @@ namespace UpgradeQuality.Building
             {
                 if (item is ThingWithComps thing)
                 {
-                    Comp_UpgradeQuality_Building upgradeQualityComp = thing.TryGetComp<Comp_UpgradeQuality_Building>();
-                    upgradeQualityComp?.SetDesiredQualityTo(cat, keepQuality);
+                    thing.Notify_SignalReceived(
+                        new Signal(
+                            "UpgradeQuality:SetDesiredQualityTo",
+                            new SignalArgs(
+                                new NamedArgument(cat, "desiredQuality"),
+                                new NamedArgument(keepQuality, "keepQuality")),
+                            true));
                 }
             }
         }

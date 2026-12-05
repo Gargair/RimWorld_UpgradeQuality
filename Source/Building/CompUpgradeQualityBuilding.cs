@@ -42,9 +42,9 @@ namespace UpgradeQuality.Building
                 return _compQuality;
             }
         }
-        private readonly GameComponent_ActiveQualityCompTracker tracker = Current.Game.GetComponent<GameComponent_ActiveQualityCompTracker>();
+        private readonly NamedArgument comp;
 
-        public Comp_UpgradeQuality_Building() { }
+        public Comp_UpgradeQuality_Building() { comp = new NamedArgument(this, "comp"); }
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
@@ -57,6 +57,21 @@ namespace UpgradeQuality.Building
         private static Command CreateChangeBuildingGizmo()
         {
             return new Command_UpgradeQuality_Building();
+        }
+
+        public override void Notify_SignalReceived(Signal signal)
+        {
+            base.Notify_SignalReceived(signal);
+            if (signal.tag == "UpgradeQuality:SetDesiredQualityTo")
+            {
+                var desiredQuality = signal.args.GetArg<QualityCategory>("desiredQuality");
+                var keepQuality = signal.args.GetArg<bool>("keepQuality");
+                SetDesiredQualityTo(desiredQuality, keepQuality);
+            }
+            else if (signal.tag == "UpgradeQuality:CancelUpgrade")
+            {
+                CancelUpgrade();
+            }
         }
 
         public void SetDesiredQualityTo(QualityCategory desiredQuality, bool keepQuality)
@@ -80,13 +95,13 @@ namespace UpgradeQuality.Building
                 {
                     DesignationManager.AddDesignation(new Designation(parent, UpgradeQualityDefOf.IncreaseQuality_Building));
                 }
-                tracker?.AddComponent(this);
+                Current.Game.signalManager.SendSignal(new Signal("UpgradeQuality:AddComponent", new SignalArgs(comp), true));
             }
             else if (keepQuality)
             {
                 this.DesiredQuality = desiredQuality;
                 this.KeepQuality = keepQuality;
-                tracker?.AddComponent(this);
+                Current.Game.signalManager.SendSignal(new Signal("UpgradeQuality:AddComponent", new SignalArgs(comp), true));
             }
             else
             {
@@ -134,7 +149,7 @@ namespace UpgradeQuality.Building
             {
                 DesignationManager?.TryRemoveDesignationOn(parent, UpgradeQualityDefOf.IncreaseQuality_Building);
             }
-            tracker?.RemoveComponent(this);
+            Current.Game.signalManager.SendSignal(new Signal("UpgradeQuality:RemoveComponent", new SignalArgs(comp), true));
 
             if (PlacedFrame != null)
             {

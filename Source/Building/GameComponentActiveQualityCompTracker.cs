@@ -1,9 +1,10 @@
 ﻿using System.Collections.Generic;
+using RimWorld;
 using Verse;
 
 namespace UpgradeQuality.Building
 {
-    public class GameComponent_ActiveQualityCompTracker : GameComponent
+    public class GameComponent_ActiveQualityCompTracker : GameComponent, ISignalReceiver
     {
         private readonly List<Comp_UpgradeQuality_Building> activeQualityComps = new List<Comp_UpgradeQuality_Building>();
         private readonly Game activeGame;
@@ -22,11 +23,26 @@ namespace UpgradeQuality.Building
                     }
                 }
             }
+            activeGame.signalManager.RegisterReceiver(this);
         }
 
         public override void StartedNewGame()
         {
             activeQualityComps.Clear();
+        }
+
+        public void Notify_SignalReceived(Signal signal)
+        {
+            if (signal.tag == "UpgradeQuality:AddComponent")
+            {
+                var comp = signal.args.GetArg<Comp_UpgradeQuality_Building>("comp");
+                this.AddComponent(comp);
+            }
+            else if (signal.tag == "UpgradeQuality:RemoveComponent")
+            {
+                var comp = signal.args.GetArg<Comp_UpgradeQuality_Building>("comp");
+                this.RemoveComponent(comp);
+            }
         }
 
         public override void GameComponentTick()
